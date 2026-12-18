@@ -20,6 +20,12 @@ struct MenuContent: View {
             Text("Approve in System Settings")
         }
         Divider()
+        Button("About manc") {
+            if let url = URL(string: "https://github.com/webdizz/manc") {
+                NSWorkspace.shared.open(url)
+            }
+        }
+        Divider()
         Button("Quit Manc") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }

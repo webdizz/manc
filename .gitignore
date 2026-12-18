@@ -1,3 +1,7 @@
 .build/
 build/
 .swiftpm/
+
+# local tool state
+.pi/
+.unipi/

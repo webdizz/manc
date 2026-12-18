@@ -5,16 +5,20 @@ import CoreGraphics
 public enum MatrixRenderer {
     /// Renders an array of per-core loads (each in 0...1) as a monochrome
     /// template image. Each cell's alpha is determined by that core's load.
-    /// Unused cells in the last row are left transparent (alpha 0).
+    /// When there are more cores than cells, cores are grouped per cell and
+    /// the cell shows their mean load. Unused cells are left transparent.
     public static func image(loads: [Double]) -> NSImage {
         let layout = GridLayout.forCoreCount(loads.count)
         let size = MatrixGeometry.imageSize(for: layout)
 
-        let image = NSImage(size: size, flipped: false) { drawRect in
-            // Fill each core's cell with black at the appropriate alpha.
-            for (index, load) in loads.enumerated() {
-                let alpha = MatrixStyle.alpha(forLoad: load)
-                let rect = MatrixGeometry.cellRect(index: index, layout: layout)
+        let image = NSImage(size: size, flipped: false) { _ in
+            // Fill each cell with black at the alpha of its cores' mean load.
+            for cell in 0..<layout.capacity {
+                let range = layout.coreRange(forCell: cell, coreCount: loads.count)
+                guard !range.isEmpty else { continue }
+                let mean = loads[range].reduce(0, +) / Double(range.count)
+                let alpha = MatrixStyle.alpha(forLoad: mean)
+                let rect = MatrixGeometry.cellRect(index: cell, layout: layout)
 
                 NSColor.black.withAlphaComponent(alpha).setFill()
                 NSBezierPath(rect: rect).fill()

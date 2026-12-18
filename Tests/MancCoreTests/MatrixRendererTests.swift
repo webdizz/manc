@@ -68,4 +68,14 @@ struct MatrixRendererTests {
         let img = MatrixRenderer.image(loads: [])
         #expect(img.size == CGSize(width: 7, height: 7))
     }
+
+    @Test func coresBeyondCellCapacityAreAveragedIntoCells() {
+        // 14 cores -> 6x2 grid (12 cells); cores 12 and 13 share the last cells.
+        var loads = Array(repeating: 0.0, count: 14)
+        loads[13] = 1.0
+        let img = MatrixRenderer.image(loads: loads)
+        // Last cell (bottom-right) averages cores 12 and 13: load 0.5 -> alpha 0.6.
+        let size = img.size
+        #expect(abs(alphaAt(img, CGPoint(x: size.width - 3, y: size.height - 3)) - 0.6) < 0.02)
+    }
 }

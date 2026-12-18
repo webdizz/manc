@@ -59,12 +59,12 @@ swift scripts/make-icon.swift   # redraw Resources/AppIcon.icns
 | Path | Purpose |
 | --- | --- |
 | `Sources/**manc**Core/` | Platform-independent core: tick sampling, load calculation, grid layout, and matrix rendering |
-| `Sources/**manc**/` | SwiftUI app entry point and menu bar UI |
+| `Sources/**manc**/` | AppKit app entry point and menu bar UI |
 | `Tests/**manc**CoreTests/` | Unit tests for `**manc**Core` |
 | `Resources/` | `Info.plist` and the app icon |
 | `scripts/` | `bundle.sh` (build and package) and `make-icon.swift` (icon generator) |
 
-`**manc**Core` holds the logic, and the `**manc**` target wires it to SwiftUI. Keep new logic in `**manc**Core` so it stays testable with `swift test`.
+`**manc**Core` holds the logic, and the `**manc**` target wires it to AppKit. Keep new logic in `**manc**Core` so it stays testable with `swift test`.
 
 > [!TIP]
 > The `.build/` and `build/` directories are generated. Both are git-ignored.

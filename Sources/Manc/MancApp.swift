@@ -1,24 +1,16 @@
-import SwiftUI
+import AppKit
 import MancCore
 
 @main
-struct MancApp: App {
-    @State private var monitor: CPUMonitor
-    @State private var login: LaunchAtLogin
-
-    init() {
-        let m = CPUMonitor()
-        _monitor = State(initialValue: m)
-        m.start()
-        _login = State(initialValue: LaunchAtLogin())
-    }
-
-    var body: some Scene {
-        MenuBarExtra {
-            MenuContent(monitor: monitor, login: login)
-        } label: {
-            Image(nsImage: MatrixRenderer.image(loads: monitor.loads))
-        }
-        .menuBarExtraStyle(.menu)
+enum MancApp {
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        let monitor = CPUMonitor()
+        monitor.start()
+        let controller = StatusMenuController(monitor: monitor, login: LaunchAtLogin())
+        // NSStatusItem and NSMenu do not retain the controller, so keep it alive while the app runs.
+        withExtendedLifetime(controller) { app.run() }
     }
 }

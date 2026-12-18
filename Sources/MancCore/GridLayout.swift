@@ -39,3 +39,48 @@ public struct GridLayout: Equatable, Sendable {
         return lo..<hi
     }
 }
+
+/// Pixel geometry for drawing a `GridLayout` as a menu bar image.
+public enum MatrixGeometry {
+    /// Maximum image height in points, matching the menu bar height.
+    public static let maxHeight: CGFloat = 18
+    /// Space between adjacent cells, in points.
+    public static let gap: CGFloat = 1
+    /// Largest cell edge length, in points.
+    public static let maxCell: CGFloat = 7
+    /// Maximum image width in points.
+    public static let maxWidth: CGFloat = 47
+
+    /// Edge length of a square cell for a grid with `rows` rows, shrinking
+    /// as rows are added so the image fits `maxHeight`.
+    public static func cellSize(rows: Int) -> CGFloat {
+        let r = CGFloat(max(rows, 1))
+        return min(maxCell, ((maxHeight - (r - 1) * gap) / r).rounded(.down))
+    }
+
+    /// Full image size for `layout`, including gaps between cells.
+    public static func imageSize(for layout: GridLayout) -> CGSize {
+        let cell = cellSize(rows: layout.rows)
+        let columns = CGFloat(layout.columns)
+        let rows = CGFloat(layout.rows)
+        return CGSize(
+            width: columns * cell + (columns - 1) * gap,
+            height: rows * cell + (rows - 1) * gap
+        )
+    }
+
+    /// Rectangle of the cell at `index` in a bottom-left origin coordinate
+    /// system. Indices run row-major, so row 0 sits at the top of the image.
+    public static func cellRect(index: Int, layout: GridLayout) -> CGRect {
+        let cell = cellSize(rows: layout.rows)
+        let size = imageSize(for: layout)
+        let row = CGFloat(index / layout.columns)
+        let col = CGFloat(index % layout.columns)
+        return CGRect(
+            x: col * (cell + gap),
+            y: size.height - (row + 1) * cell - row * gap,
+            width: cell,
+            height: cell
+        )
+    }
+}

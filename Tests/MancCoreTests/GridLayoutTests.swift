@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import MancCore
 
@@ -45,6 +46,34 @@ func overCapacityCoresAreAllCovered(n: Int) {
         covered += Array(layout.coreRange(forCell: c, coreCount: n))
     }
     #expect(covered == Array(0..<n))
+}
+
+@Test(arguments: Array(1...64) + [128])
+func matrixFitsMenuBarForCoreCount(n: Int) {
+    let layout = GridLayout.forCoreCount(n)
+    let size = MatrixGeometry.imageSize(for: layout)
+    #expect(size.height <= MatrixGeometry.maxHeight)
+    #expect(size.width <= MatrixGeometry.maxWidth)
+    var covered: [Int] = []
+    for c in 0..<layout.capacity {
+        covered += Array(layout.coreRange(forCell: c, coreCount: n))
+    }
+    #expect(covered == Array(0..<n))
+}
+
+@Test func tenCoreMatrixImageSize() {
+    let size = MatrixGeometry.imageSize(for: GridLayout.forCoreCount(10))
+    #expect(size == CGSize(width: 39, height: 15))
+}
+
+@Test func tenCoreFirstCellAtTopLeft() {
+    let rect = MatrixGeometry.cellRect(index: 0, layout: GridLayout.forCoreCount(10))
+    #expect(rect == CGRect(x: 0, y: 8, width: 7, height: 7))
+}
+
+@Test func tenCoreCellIndexSixIsSecondRowSecondColumn() {
+    let rect = MatrixGeometry.cellRect(index: 6, layout: GridLayout.forCoreCount(10))
+    #expect(rect == CGRect(x: 8, y: 0, width: 7, height: 7))
 }
 
 @Test func negativeCoreCountTreatedAsOneCell() {

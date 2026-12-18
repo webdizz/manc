@@ -81,3 +81,27 @@ func matrixFitsMenuBarForCoreCount(n: Int) {
     #expect(layout == GridLayout(columns: 1, rows: 1))
     #expect(layout.coreRange(forCell: 0, coreCount: -3) == 0..<1)
 }
+
+@Test func alphaIdleLoadUsesIdleAlpha() {
+    #expect(MatrixStyle.alpha(forLoad: 0) == 0.2)
+}
+
+@Test func alphaFullLoadIsOpaque() {
+    #expect(MatrixStyle.alpha(forLoad: 1) == 1.0)
+}
+
+@Test func alphaHalfLoadIsMidpoint() {
+    #expect(abs(MatrixStyle.alpha(forLoad: 0.5) - 0.6) < 1e-9)
+}
+
+@Test func alphaClampsBelowZero() {
+    #expect(MatrixStyle.alpha(forLoad: -1) == 0.2)
+}
+
+@Test func alphaClampsAboveOne() {
+    #expect(MatrixStyle.alpha(forLoad: 2) == 1.0)
+}
+
+@Test func alphaNaNFallsBackToIdle() {
+    #expect(MatrixStyle.alpha(forLoad: Double.nan) == 0.2)
+}

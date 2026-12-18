@@ -1,5 +1,5 @@
 import AppKit
-import MancCore
+import mancCore
 import Observation
 
 /// Owns the menu bar item and its native menu.
@@ -24,7 +24,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         loginItem.action = #selector(toggleLogin)
         loginItem.target = self
-        let aboutItem = NSMenuItem(title: "About manc", action: #selector(openAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: Self.aboutTitle, action: #selector(openAbout), keyEquivalent: "")
         aboutItem.target = self
         let quitItem = NSMenuItem(title: "Quit manc", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
@@ -37,6 +37,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         refreshLoginItems()
         observeLoad()
+    }
+
+    /// "About manc 0.1.0" when running from the app bundle, "About manc" otherwise.
+    private static var aboutTitle: String {
+        let key = "CFBundleShortVersionString"
+        guard let version = Bundle.main.object(forInfoDictionaryKey: key) as? String else {
+            return "About manc"
+        }
+        return "About manc \(version)"
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

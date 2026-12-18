@@ -1,5 +1,5 @@
 import AppKit
-import MancCore
+import mancCore
 
 @main
 enum MancApp {

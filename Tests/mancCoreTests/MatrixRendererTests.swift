@@ -1,6 +1,6 @@
 import Testing
 import AppKit
-@testable import MancCore
+@testable import mancCore
 
 struct MatrixRendererTests {
     // MARK: - Test Helpers

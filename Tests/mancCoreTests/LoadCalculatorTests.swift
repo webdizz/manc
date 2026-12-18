@@ -1,5 +1,5 @@
 import Testing
-@testable import MancCore
+@testable import mancCore
 
 @Test func firstSampleIsAllZero() {
     var calculator = LoadCalculator()

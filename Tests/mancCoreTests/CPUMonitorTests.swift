@@ -1,5 +1,5 @@
 import Testing
-@testable import MancCore
+@testable import mancCore
 
 final class FakeSource: TickSource, @unchecked Sendable {
     private var values: [[CPUTicks]]

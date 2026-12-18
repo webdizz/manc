@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import MancCore
+@testable import mancCore
 import Darwin
 
 @Test func returnsOneEntryPerLogicalCPU() {

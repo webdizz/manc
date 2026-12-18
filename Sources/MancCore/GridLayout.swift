@@ -16,10 +16,10 @@ public struct GridLayout: Equatable, Sendable {
     }
 
     /// Picks the grid shape for `n` logical cores. Counts below one are treated as one.
-    public static func forCoreCount(_ n: Int) -> GridLayout {
-        let count = max(n, 1)
+    public static func forCoreCount(_ coreCount: Int) -> GridLayout {
+        let count = max(coreCount, 1)
         let rows = count <= 4 ? 1 : count <= 16 ? 2 : count <= 27 ? 3 : 4
-        let columns = min(maxColumns, (count + rows - 1) / rows)
+        let columns = min(maxColumns, (count - 1) / rows + 1)
         return GridLayout(columns: columns, rows: rows)
     }
 
@@ -28,15 +28,18 @@ public struct GridLayout: Equatable, Sendable {
         columns * rows
     }
 
-    /// Range of core indices drawn in cell `c`. Cores are split evenly across
+    /// Range of core indices drawn in `cell`. Cores are split evenly across
     /// the used cells; cells past the used range return an empty range.
-    public func coreRange(forCell c: Int, coreCount n: Int) -> Range<Int> {
-        let count = max(n, 1)
+    public func coreRange(forCell cell: Int, coreCount coreTotal: Int) -> Range<Int> {
+        let count = max(coreTotal, 1)
         let used = min(count, capacity)
-        guard c >= 0, c < used else { return 0..<0 }
-        let lo = c * count / used
-        let hi = (c + 1) * count / used
-        return lo..<hi
+        guard cell >= 0, cell < used else { return 0..<0 }
+        // Split as count = quotient * used + remainder so no product exceeds Int.
+        let quotient = count / used
+        let remainder = count % used
+        let lower = cell * quotient + cell * remainder / used
+        let upper = (cell + 1) * quotient + (cell + 1) * remainder / used
+        return lower..<upper
     }
 }
 
@@ -54,8 +57,8 @@ public enum MatrixGeometry {
     /// Edge length of a square cell for a grid with `rows` rows, shrinking
     /// as rows are added so the image fits `maxHeight`.
     public static func cellSize(rows: Int) -> CGFloat {
-        let r = CGFloat(max(rows, 1))
-        return min(maxCell, ((maxHeight - (r - 1) * gap) / r).rounded(.down))
+        let rowCount = CGFloat(max(rows, 1))
+        return min(maxCell, ((maxHeight - (rowCount - 1) * gap) / rowCount).rounded(.down))
     }
 
     /// Full image size for `layout`, including gaps between cells.

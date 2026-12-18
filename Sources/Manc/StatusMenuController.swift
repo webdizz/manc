@@ -26,7 +26,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         loginItem.target = self
         let aboutItem = NSMenuItem(title: "About manc", action: #selector(openAbout), keyEquivalent: "")
         aboutItem.target = self
-        let quitItem = NSMenuItem(title: "Quit Manc", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit manc", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let menu = NSMenu()
         menu.delegate = self

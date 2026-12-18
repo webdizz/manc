@@ -1,0 +1,56 @@
+---
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Apple Silicon runner, matching the arm64-only build.
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test
+        run: swift test
+
+      - name: Compute version and tag
+        id: meta
+        run: |
+          plist=Resources/Info.plist
+          VERSION="$(plutil -extract CFBundleShortVersionString raw "$plist")"
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build installer package
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: ./scripts/make-pkg.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping"
+            exit 0
+          fi
+          gh release create "$TAG" \
+            build/Manc-*.pkg build/Manc-*.pkg.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Manc $TAG" \
+            --generate-notes

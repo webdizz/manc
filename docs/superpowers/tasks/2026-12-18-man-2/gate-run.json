@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "branch": "man-2",
+  "head": "b3379458657a3f82745b5f44d6ac382e67dbef6b",
+  "runner": "custom",
+  "started_at": "2026-12-18T13:20:41Z",
+  "completed_at": "2026-12-18T13:21:00Z",
+  "status": "PASSED",
+  "drift_detected": false,
+  "gates": [
+    {
+      "id": "build",
+      "source": "guide",
+      "status": "PASS",
+      "duration_ms": 1223,
+      "command": "swift build",
+      "exit_code": 0
+    },
+    {
+      "id": "unit",
+      "source": "guide",
+      "status": "PASS",
+      "duration_ms": 1405,
+      "command": "swift test",
+      "exit_code": 0,
+      "notes": "XCTest reports 'Executed 0 tests'; the 26 Swift Testing cases all passed."
+    }
+  ],
+  "failures": {}
+}

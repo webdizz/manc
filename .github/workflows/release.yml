@@ -3,7 +3,7 @@ name: release
 
 on:
   push:
-    branches: [main, feature/release-pkg-workflow]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
             exit 0
           fi
           gh release create "$TAG" \
-            build/Manc-*.pkg build/Manc-*.pkg.sha256 \
+            build/manc-*.pkg build/manc-*.pkg.sha256 \
             --target "$GITHUB_SHA" \
-            --title "Manc $TAG" \
+            --title "manc $TAG" \
             --generate-notes

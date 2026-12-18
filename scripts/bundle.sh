@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds Manc in release mode, assembles build/Manc.app, and ad-hoc signs it.
+# Builds manc in release mode, assembles build/manc.app, and ad-hoc signs it.
 # Usage: ./scripts/bundle.sh [--install]
-#   --install  also replaces ~/Applications/Manc.app and launches it.
+#   --install  also replaces ~/Applications/manc.app and launches it.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -17,21 +17,21 @@ done
 swift build -c release --arch arm64
 BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 
-APP="build/Manc.app"
+APP="build/manc.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-cp "$BIN_DIR/Manc" "$APP/Contents/MacOS/Manc"
+cp "$BIN_DIR/manc" "$APP/Contents/MacOS/manc"
 
 codesign --force --sign - "$APP"
 echo "built $APP"
 
 if [ "$INSTALL" -eq 1 ]; then
-  pkill -x Manc || true
+  pkill -x manc || true
   mkdir -p "$HOME/Applications"
-  rm -rf "$HOME/Applications/Manc.app"
-  cp -R "$APP" "$HOME/Applications/Manc.app"
-  open "$HOME/Applications/Manc.app"
-  echo "installed ~/Applications/Manc.app"
+  rm -rf "$HOME/Applications/manc.app"
+  cp -R "$APP" "$HOME/Applications/manc.app"
+  open "$HOME/Applications/manc.app"
+  echo "installed ~/Applications/manc.app"
 fi

@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "Manc",
+    name: "manc",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "MancCore"),
-        .executableTarget(name: "Manc", dependencies: ["MancCore"]),
-        .testTarget(name: "MancCoreTests", dependencies: ["MancCore"]),
+        .target(name: "mancCore"),
+        .executableTarget(name: "manc", dependencies: ["mancCore"]),
+        .testTarget(name: "mancCoreTests", dependencies: ["mancCore"]),
     ]
 )

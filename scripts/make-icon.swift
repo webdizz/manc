@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Draws the Manc app icon (a live CPU matrix whose busy cores hint at an "M") and writes Resources/AppIcon.icns.
+// Draws the manc app icon (a live CPU matrix whose busy cores hint at an "M") and writes Resources/AppIcon.icns.
 // Usage: swift scripts/make-icon.swift   (only needed when the design changes)
 import AppKit
 

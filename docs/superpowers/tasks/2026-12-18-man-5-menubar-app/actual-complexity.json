@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "generated": "2026-12-18T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 3, "label": "M" },
+    "requirements_clarity": { "score": 2, "label": "S" },
+    "technical_risk":       { "score": 2, "label": "S" },
+    "file_change_estimate": { "score": 2, "label": "S" },
+    "dependencies":         { "score": 2, "label": "S" },
+    "affected_layers":      { "score": 2, "label": "S" }
+  },
+  "total": 13,
+  "size": "S",
+  "band_range": "10-14",
+  "files_changed": 3,
+  "routing": "writing-plans",
+  "key_reasoning": [
+    { "dimension": "component_scope", "reason": "New LaunchAtLogin observable model with LoginItemService protocol and SMAppService adapter, wired into MancApp and MenuContent; clear pattern, small footprint." },
+    { "dimension": "file_change_estimate", "reason": "3 files changed (1 new: LaunchAtLogin.swift; 2 modified), single directory Sources/Manc." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}

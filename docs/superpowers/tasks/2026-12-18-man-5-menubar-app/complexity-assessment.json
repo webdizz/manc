@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "task": "Add a SwiftUI MenuBarExtra app entry, menu content and SMAppService launch-at-login wrapper in Sources/Manc.",
+  "generated": "2026-12-18T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 3, "label": "M" },
+    "requirements_clarity": { "score": 2, "label": "S" },
+    "technical_risk":       { "score": 3, "label": "M" },
+    "file_change_estimate": { "score": 2, "label": "S" },
+    "dependencies":         { "score": 1, "label": "XS" },
+    "affected_layers":      { "score": 2, "label": "S" }
+  },
+  "total": 13,
+  "size": "S",
+  "size_legend": {
+    "XS": "6-9 — < half day — plan directly",
+    "S": "10-14 — 1 day — plan directly",
+    "M": "15-20 — 2-3 days — brainstorm first",
+    "L": "21-26 — 4-5 days — brainstorm first",
+    "XL": "27-31 — > 1 sprint — recommend splitting",
+    "XXL": "32-36 — > 1 sprint — must split"
+  },
+  "routing": "writing-plans",
+  "key_reasoning": [
+    { "dimension": "technical_risk", "reason": "MenuBarExtra and SMAppService are new to the repo. The closest pattern is the @MainActor @Observable CPUMonitor, which covers state but not Swift 6 @State isolation or SMAppService behaviour outside a bundled app. The Manc target has no test coverage, so login behaviour is only manually verifiable. No security-sensitive input handling, so no bump beyond M." },
+    { "dimension": "component_scope", "reason": "Three small components (App scene, MenuContent view, LaunchAtLogin wrapper) in one UI layer. MancCore is consumed read-only." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}

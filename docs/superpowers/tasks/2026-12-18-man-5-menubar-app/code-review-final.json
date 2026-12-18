@@ -1,0 +1,152 @@
+{
+  "schema": "sdlc-factory/code-review-final@1",
+  "passed": true,
+  "decision": "approve",
+  "gate_decision": {
+    "gate": "code-review.check",
+    "decision": "approve",
+    "source": "hitl",
+    "rationale": "User approved; CR-001/002 resolved"
+  },
+  "gates": [
+    {
+      "gate": "code-review.final",
+      "decision": "request-changes",
+      "source": "hitl",
+      "rationale": "User chose fix all (2 advisory)"
+    },
+    {
+      "gate": "code-review.check",
+      "decision": "approve",
+      "source": "hitl",
+      "rationale": "User approved; CR-001/002 resolved"
+    }
+  ],
+  "reviewed_head": "fcf872b9cb3c2a4860b1a3d642ee435bbcdef118",
+  "rounds": [
+    "final",
+    "check"
+  ],
+  "rationale": "Targeted verifier: advisory CR-001 and CR-002 are both resolved in current source (needsApproval hint and refresh() on menu appear). No blocking findings existed; nothing new discovered.",
+  "confidence": "high",
+  "check_confidence": "high",
+  "risk_flags": [],
+  "open": 0,
+  "closed": {
+    "fixed": 0,
+    "moot": 0,
+    "decided": 0,
+    "wont_fix": 0
+  },
+  "findings": [
+    {
+      "id": "CR-001",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/Manc/LaunchAtLogin.swift",
+      "line": 36,
+      "title": "requiresApproval state shown as off",
+      "problem": "isEnabled is derived from status == .enabled; when register() succeeds but status is .requiresApproval, the toggle snaps off with no explanation.",
+      "impact": "Narrow trigger: login item previously disabled by the user in System Settings. Matches the spec's re-read-from-status rule; user can retry. Reachability unconfirmed at runtime.",
+      "recommendation": "Surface a 'Approve in System Settings' hint when status == .requiresApproval.",
+      "status": "resolved",
+      "check_notes": "LaunchAtLogin.needsApproval added; MenuContent shows 'Approve in System Settings' when set.",
+      "fix": {
+        "change": "LaunchAtLogin.needsApproval from status==.requiresApproval; menu shows Approve in System Settings hint",
+        "test": "n/a"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-002",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/Manc/MenuContent.swift",
+      "line": 11,
+      "title": "Login state not refreshed externally",
+      "problem": "login.isEnabled is read only at init and after setEnabled, so changes made in System Settings while the app runs show a stale toggle.",
+      "impact": "Needs an external change during a running session; the next toggle re-reads status. Reachability unconfirmed.",
+      "recommendation": "Refresh isEnabled from the service when the menu appears.",
+      "status": "resolved",
+      "check_notes": "MenuContent calls login.refresh() onAppear; refresh() re-reads isEnabled and needsApproval.",
+      "fix": {
+        "change": "LaunchAtLogin.refresh() re-reads status; called on menu CPU row onAppear",
+        "test": "n/a"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    }
+  ],
+  "deferred": [],
+  "coverage_graded_at": "final",
+  "business_review": [
+    {
+      "kind": "story-ac",
+      "item": "1. swift build succeeds with no Swift 6 concurrency warnings",
+      "status": "pending-stage-7",
+      "notes": "build proof only"
+    },
+    {
+      "kind": "story-ac",
+      "item": "2. swift test passes",
+      "status": "pending-stage-7",
+      "notes": "no MancCore changes in diff"
+    },
+    {
+      "kind": "story-ac",
+      "item": "3. MancApp is App with MenuBarExtra .menu style, label renders MatrixRenderer image",
+      "status": "pass",
+      "notes": "MancApp.swift"
+    },
+    {
+      "kind": "story-ac",
+      "item": "4. Monitor started once at launch",
+      "status": "pass",
+      "notes": "m.start() in init"
+    },
+    {
+      "kind": "story-ac",
+      "item": "5. Menu order CPU, toggle, error text, Divider, Quit Manc cmd-Q",
+      "status": "pass",
+      "notes": "MenuContent.swift"
+    },
+    {
+      "kind": "story-ac",
+      "item": "6. setEnabled routes errors to lastError and re-reads isEnabled in every case",
+      "status": "pass",
+      "notes": "re-read after do/catch"
+    }
+  ],
+  "standards_review": [
+    {
+      "kind": "commit-format",
+      "status": "na",
+      "notes": "standards not expected for this profile"
+    },
+    {
+      "kind": "code-quality",
+      "status": "na",
+      "notes": "standards not expected for this profile"
+    },
+    {
+      "kind": "security",
+      "status": "na",
+      "notes": "standards not expected for this profile"
+    }
+  ],
+  "final_round": {
+    "decision": "approve",
+    "rationale": "Edge-case and acceptance lenses ran (compact profile); no blocking findings. 2 advisory findings, 0 deferred, 1 dismissed (NaN trap unreachable: CPUTicks guards total>0). Build/test criteria are pending-stage-7.",
+    "confidence": "high",
+    "risk_flags": []
+  }
+}

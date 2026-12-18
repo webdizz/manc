@@ -36,19 +36,15 @@ public struct MachTickSource: TickSource {
         var result: [CPUTicks] = []
         for i in 0..<Int(processorCount) {
             let offset = i * Int(CPU_STATE_MAX)
-            let userVal = info[offset + Int(CPU_STATE_USER)]
-            let systemVal = info[offset + Int(CPU_STATE_SYSTEM)]
-            let idleVal = info[offset + Int(CPU_STATE_IDLE)]
-            let niceVal = info[offset + Int(CPU_STATE_NICE)]
-            
+            // Counters are unsigned 32-bit values delivered as signed integer_t; reinterpret, don't clamp.
             result.append(CPUTicks(
-                user: UInt32(userVal >= 0 ? userVal : 0),
-                system: UInt32(systemVal >= 0 ? systemVal : 0),
-                idle: UInt32(idleVal >= 0 ? idleVal : 0),
-                nice: UInt32(niceVal >= 0 ? niceVal : 0)
+                user: UInt32(bitPattern: info[offset + Int(CPU_STATE_USER)]),
+                system: UInt32(bitPattern: info[offset + Int(CPU_STATE_SYSTEM)]),
+                idle: UInt32(bitPattern: info[offset + Int(CPU_STATE_IDLE)]),
+                nice: UInt32(bitPattern: info[offset + Int(CPU_STATE_NICE)])
             ))
         }
-        
+
         return result
     }
 }

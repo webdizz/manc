@@ -8,12 +8,16 @@ struct MenuContent: View {
 
     var body: some View {
         Text("CPU: \(Int((monitor.total * 100).rounded()))%")
+            .onAppear { login.refresh() }
         Toggle(
             "Launch at Login",
             isOn: Binding(get: { login.isEnabled }, set: { login.setEnabled($0) })
         )
         if let error = login.lastError {
             Text("Login item: \(error)")
+        }
+        if login.needsApproval {
+            Text("Approve in System Settings")
         }
         Divider()
         Button("Quit Manc") { NSApp.terminate(nil) }

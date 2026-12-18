@@ -1,0 +1,99 @@
+{
+  "decision": "request-changes",
+  "rationale": "Only the edge-case lens ran (balanced profile, no spec, standards not expected), so confidence is low. Two blocking findings: tick clamping in MachTickSource and a vacuous leak test. 5 advisory findings (in the findings total), 0 deferred, 0 dismissed.",
+  "confidence": "low",
+  "risk_flags": [],
+  "business_review": [],
+  "standards_review": [
+    { "kind": "commit-format", "status": "na", "notes": "Standards audit not expected for this profile." },
+    { "kind": "code-quality", "status": "na", "notes": "Standards audit not expected for this profile." },
+    { "kind": "security", "status": "na", "notes": "Standards audit not expected for this profile." }
+  ],
+  "findings": [
+    {
+      "id": "CR-001",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "Sources/MancCore/MachTickSource.swift",
+      "line": 45,
+      "title": "Negative tick counters clamped to zero",
+      "problem": "host_processor_info returns tick counters as signed integer_t. Values above Int32.max read as negative and are clamped to 0 (lines 45-48) instead of reinterpreted as UInt32 bit patterns. MachTickSource is the only live TickSource, so the path is reachable.",
+      "impact": "After roughly 2^31 ticks per field (long uptime), the clamped field is stuck at 0, so LoadCalculator's wrapping deltas are wrong. Reported load is skewed or reads 0 until reboot.",
+      "recommendation": "Use UInt32(bitPattern: userVal) (and likewise for system, idle, nice) instead of clamping negatives to 0."
+    },
+    {
+      "id": "CR-002",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "Tests/MancCoreTests/MachTickSourceTests.swift",
+      "line": 30,
+      "title": "Leak test cannot detect a leak",
+      "problem": "residentBytes() calls task_info with the MACH_TASK_BASIC_INFO flavor but a task_basic_info struct and its smaller count. The call most likely fails, the helper returns 0, and the assertion becomes 0 - 0 < 4MB. Not compiled or run here, so the failure is inferred from the struct/flavor mismatch.",
+      "impact": "The test meant to guard the vm_deallocate path passes whether or not read() leaks, so a regression there ships unnoticed.",
+      "recommendation": "Use mach_task_basic_info with count = size/4 and the MACH_TASK_BASIC_INFO flavor, and fail the test when task_info is not KERN_SUCCESS instead of returning 0."
+    },
+    {
+      "id": "CR-003",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/CPUMonitor.swift",
+      "line": 8,
+      "title": "total is publicly settable",
+      "problem": "`total` is `public var` while `loads` is `public private(set)`, so a caller can assign total and make it diverge from loads.",
+      "impact": "Trigger: an external caller assigns monitor.total. No such caller exists in Sources, and the value is overwritten on the next sample.",
+      "recommendation": "Declare it `public private(set) var total: Double = 0`."
+    },
+    {
+      "id": "CR-004",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/CPUMonitor.swift",
+      "line": 20,
+      "title": "Empty read resets load baseline",
+      "problem": "When source.read() returns [] (host_processor_info failure), sample() passes it to LoadCalculator, which stores it as the baseline. The next successful read has a different core count and returns zeros.",
+      "impact": "Trigger: a transient host_processor_info failure, which is rare. Cost is one sample of 0 load followed by one of zeros, and a flash to empty/0 in between.",
+      "recommendation": "Skip the update when ticks is empty: `guard !ticks.isEmpty else { return }`."
+    },
+    {
+      "id": "CR-005",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/CPUMonitor.swift",
+      "line": 29,
+      "title": "Sampling task retains monitor strongly",
+      "problem": "start() creates a Task on the main actor that captures self strongly, with no deinit or weak capture, so the monitor stays alive while the task runs.",
+      "impact": "Trigger: the monitor is released without stop(). No consumer exists in Sources today, so there is no current behavior consequence.",
+      "recommendation": "Capture self weakly in the Task and exit the loop when it is nil."
+    },
+    {
+      "id": "CR-006",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/MachTickSource.swift",
+      "line": 18,
+      "title": "mach_host_self send right never released",
+      "problem": "Each read() calls mach_host_self(), which adds a send-right user reference that is never released with mach_port_deallocate.",
+      "impact": "Reference count grows by one per sample. User references saturate at a kernel limit rather than failing, so the consequence at a 1 Hz sample rate is low; reachability of any harmful effect is unconfirmed.",
+      "recommendation": "Store `let host = mach_host_self()` and `defer { mach_port_deallocate(mach_task_self_, host) }`."
+    },
+    {
+      "id": "CR-007",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Tests/MancCoreTests/CPUMonitorTests.swift",
+      "line": 51,
+      "title": "Periodic sampling test uses wall-clock bounds",
+      "problem": "startSamplesPeriodically sleeps 150ms and asserts 3...10 reads from a 20ms interval, so scheduler delay changes the count.",
+      "impact": "Trigger: a loaded CI host delays the sleeps, which can drop the read count below 3. The result is a flaky test, not a product defect.",
+      "recommendation": "Wait on a fake-source expectation or continuation for N reads instead of wall-clock bounds."
+    }
+  ],
+  "deferred": []
+}

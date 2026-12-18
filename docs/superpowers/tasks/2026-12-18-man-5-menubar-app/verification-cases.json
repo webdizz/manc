@@ -1,0 +1,13 @@
+{"schema":1,"ticket":"man-5-menubar-app","generated":"2026-12-18T15:20:00Z",
+"budget":{"cap":15,"planned":2,"candidates":2},
+"cases":[
+{"id":"man-5-menubar-app_TC_001","title":"Clean build has no warnings","priority":"P1","layer":"e2e_cli","source":"ac","ac_refs":["1. swift build succeeds with no Swift 6 concurrency warnings"],
+"preconditions":["fresh scratch path"],
+"steps":[{"action":"run swift build with a temp scratch path","expected":"exit 0, output has no warning lines"}],
+"verification":{"approach":"spec AC1: exit code and grep for warnings","observable":true},
+"disposition":{"value":"automate","reason":"critical path"}},
+{"id":"man-5-menubar-app_TC_002","title":"Built menu-bar app launches and stays running","priority":"P2","layer":"e2e_cli","source":"mr-diff","ac_refs":[],
+"preconditions":["debug binary built"],
+"steps":[{"action":"launch the Manc binary and wait 4 seconds","expected":"process still alive, no crash output"}],
+"verification":{"approach":"spec Behavior: MancApp is a real App; a placeholder main would exit at once","observable":true},
+"disposition":{"value":"automate","reason":"smoke check of entry point"}}]}

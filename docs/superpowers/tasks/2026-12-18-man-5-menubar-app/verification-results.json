@@ -1,0 +1,6 @@
+{"schema":1,"head":"fcf872b9cb3c2a4860b1a3d642ee435bbcdef118","app":null,"services":[],"guide_gates":[],"over_cap_reason":null,
+"uncovered_criteria":[{"item":"2. swift test passes","reason":"unit-test criterion: covered by the unit gate"},
+{"item":"3-6 menu content, order and login behaviour","reason":"not observable from outside the app: no UI executor for menu-bar items"}],
+"results":[
+{"id":"man-5-menubar-app_TC_001","layer":"e2e_cli","result":"passed","observed":"swift build exit 0, 0 warning lines","evidence":["evidence.local/man-5-menubar-app_TC_001/build.txt"],"screenshot":null},
+{"id":"man-5-menubar-app_TC_002","layer":"e2e_cli","result":"passed","observed":"binary alive after 4s, empty output","evidence":["evidence.local/man-5-menubar-app_TC_002/run.txt"],"screenshot":null}]}

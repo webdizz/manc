@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "generated": "2026-12-18T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 2, "label": "S" },
+    "requirements_clarity": { "score": 2, "label": "S" },
+    "technical_risk":       { "score": 3, "label": "M" },
+    "file_change_estimate": { "score": 3, "label": "M" },
+    "dependencies":         { "score": 2, "label": "S" },
+    "affected_layers":      { "score": 3, "label": "M" }
+  },
+  "total": 15,
+  "size": "M",
+  "band_range": "15-20",
+  "files_changed": 4,
+  "routing": "brainstorming",
+  "key_reasoning": [
+    { "dimension": "technical_risk", "reason": "Greenfield pure-geometry and load-to-alpha logic in MancCore/GridLayout.swift with no existing precedent in the repo; tests cover overflow (Int.max), NaN, clamping and capacity edge cases via parameterized tables (Tests/MancCoreTests/GridLayoutTests.swift). No security or external-service surface." },
+    { "dimension": "file_change_estimate", "reason": "4 files changed, all insertions: 2 new Swift source/test files, 1 new plan doc (docs/superpowers/plans/), and .gitignore (appended ignore rules for .pi/ and .unipi/). Mapped to M per the 4-6 file band. Calibrated against m/epmcdme-10202 (total 15, file score 3)." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}

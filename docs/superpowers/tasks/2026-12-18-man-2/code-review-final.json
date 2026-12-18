@@ -1,0 +1,176 @@
+{
+  "schema": "sdlc-factory/code-review-final@1",
+  "passed": true,
+  "decision": "approve",
+  "gate_decision": {
+    "gate": "code-review.final",
+    "decision": "approve",
+    "source": "hitl",
+    "rationale": "Final round approve; CR-001/CR-002 fixed and check-round approved; CR-003 accepted; remaining fix set empty"
+  },
+  "gates": [
+    {
+      "gate": "code-review.check",
+      "decision": "approve",
+      "source": "hitl",
+      "rationale": "Check round approved: CR-001/CR-002 resolved; identifier renames, no behaviour change"
+    },
+    {
+      "gate": "code-review.final",
+      "decision": "approve",
+      "source": "hitl",
+      "rationale": "Final round approve; CR-001/CR-002 fixed and check-round approved; CR-003 accepted; remaining fix set empty"
+    }
+  ],
+  "reviewed_head": "b3379458657a3f82745b5f44d6ac382e67dbef6b",
+  "rounds": [
+    "final",
+    "check"
+  ],
+  "rationale": "Targeted re-check of the fix-set advisories CR-001 and CR-002 (kind code): both resolved at HEAD — forCoreCount now uses (count - 1) / rows + 1 and coreRange splits count as quotient * used + remainder, with Int.max tests covering both. No blocking findings exist in the prior verdict, so nothing else needed verification; CR-003 is outside the fix set and not re-graded, and swift test --filter GridLayoutTests remains pending Stage 7. business_review and standards_review carried forward from the prior verdict; 0 deferred, 0 dismissed.",
+  "confidence": "medium",
+  "check_confidence": "high",
+  "risk_flags": [],
+  "open": 0,
+  "closed": {
+    "fixed": 0,
+    "moot": 0,
+    "decided": 0,
+    "wont_fix": 0
+  },
+  "findings": [
+    {
+      "id": "CR-001",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/GridLayout.swift",
+      "line": 19,
+      "title": "forCoreCount overflows on near-Int.max counts",
+      "problem": "`count + rows - 1` overflows Int when n is near Int.max, trapping before the ceiling division. Same root cause as CR-002.",
+      "impact": "Trap only for absurd input (n above Int.max - 3). No caller in Sources passes a core count, so reachability is unconfirmed; no realistic hardware reaches it.",
+      "recommendation": "Clamp n before the ceiling division, e.g. `let columns = min(maxColumns, (count - 1) / rows + 1)`.",
+      "status": "resolved",
+      "check_notes": "forCoreCount computes (count - 1) / rows + 1 at GridLayout.swift:19-22; no sum can overflow. Covered by hugeCoreCountDoesNotOverflow.",
+      "fix": {
+        "change": "forCoreCount ceiling division rewritten as (count - 1) / rows + 1 so no sum overflows",
+        "test": "hugeCoreCountDoesNotOverflow"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-002",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/MancCore/GridLayout.swift",
+      "line": 33,
+      "title": "coreRange multiplication overflows on near-Int.max counts",
+      "problem": "`c * count` and `(c + 1) * count` overflow Int when coreCount is near Int.max, trapping. Same root cause as CR-001.",
+      "impact": "Trap only for absurd input (coreCount near Int.max). No caller in Sources passes a core count, so reachability is unconfirmed; no realistic hardware reaches it.",
+      "recommendation": "Clamp coreCount to a sane maximum before multiplying, or split with quotient and remainder so no product exceeds Int.",
+      "status": "resolved",
+      "check_notes": "coreRange splits count as quotient * used + remainder; no product exceeds Int (GridLayout.swift:36-43). Covered by hugeCoreCountLastCellReachesEnd.",
+      "fix": {
+        "change": "coreRange split via count = q*used + r so no product exceeds Int",
+        "test": "hugeCoreCountLastCellReachesEnd"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-003",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "type": "question",
+      "file": "unknown",
+      "title": "Commit step for the two new files not verified in diff",
+      "problem": "Acceptance AC7 requires the commit message and git add of the two new files; this is outside the code diff and cannot be checked here.",
+      "impact": "A commit could omit one of the new files or carry a wrong message; no effect on runtime behaviour.",
+      "recommendation": "Question: who performs the commit step and when? Verify at commit time.",
+      "status": "wont-fix",
+      "disposition": {
+        "rationale": "recommended action accepted",
+        "source": "hitl",
+        "action": "accept"
+      }
+    }
+  ],
+  "deferred": [],
+  "coverage_graded_at": "final",
+  "business_review": [
+    {
+      "kind": "story-ac",
+      "item": "AC1: swift test --filter GridLayoutTests passes",
+      "status": "pending-stage-7",
+      "notes": "Requires running the test suite; not verifiable from the diff alone."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC2: layout table 1..32 (columns x rows) matches spec",
+      "status": "pass",
+      "notes": "forCoreCount arithmetic agrees with spec values including the 6-column cap."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC3: fit sweep 1..64 and 128 keeps height <= 18, width <= 47, full coverage of 0..<n",
+      "status": "pass",
+      "notes": "Max width 47, max height 17; coreRange slices contiguous."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC4: partial last row for 1, 7, 10 (columns*rows - n < columns)",
+      "status": "pass",
+      "notes": "Layouts 1x1, 4x2, 5x2 satisfy the inequality."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC5: 10-core geometry 39x15, cellRect(0)=(0,8,7,7), cellRect(6)=(8,0,7,7), one core per cell",
+      "status": "pass",
+      "notes": "Geometry arithmetic re-derived and matches."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC6: alpha formula, clamp out-of-range, NaN maps to 0.2",
+      "status": "pass",
+      "notes": "NaN guard precedes min/max clamp."
+    },
+    {
+      "kind": "story-ac",
+      "item": "AC7: commit message and git add of the two new files",
+      "status": "na",
+      "notes": "process step: git commit is performed outside the code diff."
+    }
+  ],
+  "standards_review": [
+    {
+      "kind": "commit-format",
+      "status": "na",
+      "notes": "Standards audit not part of compact profile; not checked."
+    },
+    {
+      "kind": "code-quality",
+      "status": "na",
+      "notes": "Standards audit not part of compact profile; not checked."
+    },
+    {
+      "kind": "security",
+      "status": "na",
+      "notes": "Standards audit not part of compact profile; not checked."
+    }
+  ],
+  "final_round": {
+    "decision": "approve",
+    "rationale": "Compact profile ran edge-case and acceptance with parseable output; no blocking findings. AC1 (swift test --filter GridLayoutTests) is pending stage 7 and AC7 (commit of the two new files) is a process step outside the diff. CR-001 and CR-002 are overflow edge cases near Int.max, reachability unconfirmed (no caller in Sources), graded advisory; 0 deferred, 0 dismissed.",
+    "confidence": "medium",
+    "risk_flags": []
+  }
+}

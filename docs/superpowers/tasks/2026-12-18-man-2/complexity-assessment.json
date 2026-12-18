@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "Implement MAN-2: Swift grid layout (GridLayout.forCoreCount), MatrixGeometry and MatrixStyle.alpha(forLoad:) in MancCore with tests",
+  "generated": "2026-12-18T12:10:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 2, "label": "S" },
+    "requirements_clarity": { "score": 2, "label": "S" },
+    "technical_risk":       { "score": 3, "label": "M" },
+    "file_change_estimate": { "score": 2, "label": "S" },
+    "dependencies":         { "score": 1, "label": "XS" },
+    "affected_layers":      { "score": 1, "label": "XS" }
+  },
+  "total": 11,
+  "size": "S",
+  "size_legend": {
+    "XS": "6-9 — < half day — plan directly",
+    "S": "10-14 — 1 day — plan directly",
+    "M": "15-20 — 2-3 days — brainstorm first",
+    "L": "21-26 — 4-5 days — brainstorm first",
+    "XL": "27-31 — > 1 sprint — recommend splitting",
+    "XXL": "32-36 — > 1 sprint — must split"
+  },
+  "routing": "writing-plans",
+  "key_reasoning": [
+    { "dimension": "technical_risk", "reason": "Closed-form arithmetic with a precedent style in CPUTicks.swift, but the acceptance criteria enumerate edge cases (counts 1…64, odd counts, NaN load) and the repo has no parameterized-test template yet, so Technical Risk is bumped from S to M. Plan asserts exact float equality for alpha(forLoad: 1) == 1.0, which may need a tolerance." },
+    { "dimension": "requirements_clarity", "reason": "Row thresholds, MatrixGeometry constants and alpha formula are fully specified in the plan with test code; only minor open points (partial-row assertion for odd counts, commit step omits untracked files)." },
+    { "dimension": "component_scope", "reason": "Single MancCore component (GridLayout.swift) in one pure-logic layer; no existing dependents to update." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}

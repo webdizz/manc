@@ -19,8 +19,9 @@ BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 
 APP="build/Manc.app"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp "$BIN_DIR/Manc" "$APP/Contents/MacOS/Manc"
 
 codesign --force --sign - "$APP"

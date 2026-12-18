@@ -30,4 +30,5 @@ xattr -dr com.apple.quarantine ~/Applications/Manc.app
 ```sh
 swift build
 swift test
+swift scripts/make-icon.swift   # redraws Resources/AppIcon.icns
 ```

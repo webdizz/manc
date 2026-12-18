@@ -84,3 +84,16 @@ public enum MatrixGeometry {
         )
     }
 }
+
+/// Maps per-core load to the opacity used to draw a matrix cell.
+public enum MatrixStyle {
+    /// Opacity of a fully idle cell, so idle cores stay visible.
+    public static let idleAlpha: Double = 0.2
+
+    /// Opacity for `load`, scaled linearly from `idleAlpha` at 0 to 1.0 at 1.
+    /// Values outside 0...1 are clamped; NaN maps to `idleAlpha`.
+    public static func alpha(forLoad load: Double) -> Double {
+        guard !load.isNaN else { return idleAlpha }
+        return idleAlpha + (1 - idleAlpha) * min(max(load, 0), 1)
+    }
+}

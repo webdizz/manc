@@ -10,7 +10,10 @@ import Observation
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let monitor: CPUMonitor
     private let login: LaunchAtLogin
-    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let statusItem: NSStatusItem
+    private var detector = LoadChangeDetector()
+    private var gate = SamplingGate()
+    private nonisolated(unsafe) var workspaceTokens: [any NSObjectProtocol] = []
 
     private let cpuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
@@ -20,6 +23,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     init(monitor: CPUMonitor, login: LaunchAtLogin) {
         self.monitor = monitor
         self.login = login
+        statusItem = NSStatusBar.system.statusItem(
+            withLength: LoadChangeDetector.statusItemWidth(coreCount: monitor.loads.count))
         super.init()
 
         loginItem.action = #selector(toggleLogin)
@@ -37,6 +42,33 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         refreshLoginItems()
         observeLoad()
+        observeWorkspace()
+    }
+
+    deinit {
+        for token in workspaceTokens {
+            NSWorkspace.shared.notificationCenter.removeObserver(token)
+        }
+    }
+
+    /// Pauses sampling while screens sleep or the session is inactive.
+    private func observeWorkspace() {
+        let center = NSWorkspace.shared.notificationCenter
+        let events: [(Notification.Name, @MainActor (StatusMenuController) -> Bool)] = [
+            (NSWorkspace.screensDidSleepNotification, { $0.gate.screensDidSleep() }),
+            (NSWorkspace.screensDidWakeNotification, { $0.gate.screensDidWake() }),
+            (NSWorkspace.sessionDidResignActiveNotification, { $0.gate.sessionDidResign() }),
+            (NSWorkspace.sessionDidBecomeActiveNotification, { $0.gate.sessionDidBecomeActive() }),
+        ]
+        for (name, transition) in events {
+            let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, transition(self) else { return }
+                    if self.gate.isActive { self.monitor.start() } else { self.monitor.stop() }
+                }
+            }
+            workspaceTokens.append(token)
+        }
     }
 
     /// "About manc 0.1.0" when running from the app bundle, "About manc" otherwise.
@@ -56,8 +88,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// Redraws the icon and CPU line now, and again after each change of the loads.
     private func observeLoad() {
         withObservationTracking {
-            statusItem.button?.image = MatrixRenderer.image(loads: monitor.loads)
-            cpuItem.title = "CPU: \(Int((monitor.total * 100).rounded()))%"
+            let loads = monitor.loads
+            let total = monitor.total
+            let change = detector.evaluate(loads: loads, total: total)
+            if change.iconChanged { statusItem.button?.image = MatrixRenderer.image(loads: loads) }
+            if change.percentChanged { cpuItem.title = "CPU: \(Int((total * 100).rounded()))%" }
         } onChange: { [weak self] in
             // Called before the new value is stored, so read it on the next main actor turn.
             Task { @MainActor in self?.observeLoad() }

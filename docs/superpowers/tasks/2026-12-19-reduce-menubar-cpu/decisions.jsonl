@@ -1,0 +1,4 @@
+{"ts":"2026-12-19T09:10:18Z","gate_id":"spec.approved","mode":"hitl","verdict":{"decision":"approve","rationale":"User approved spec","follow_ups":[],"confidence":"high","source":"hitl"},"escalated":false}
+{"ts":"2026-12-19T09:17:38Z","gate_id":"plan.approved","mode":"hitl","verdict":{"decision":"approve","rationale":"User approved plan","follow_ups":[],"confidence":"high","source":"hitl"},"escalated":false}
+{"ts":"2026-12-19T09:26:21Z","gate_id":"code-review.final","mode":"hitl","verdict":{"decision":"request-changes","rationale":"User chose fix all; 4 findings to fix","follow_ups":[],"confidence":"high","source":"hitl"},"escalated":false}
+{"ts":"2026-12-19T09:30:06Z","gate_id":"code-review.check","mode":"hitl","verdict":{"decision":"approve","rationale":"Check round approved; CR-003 additionally fixed by user request (SamplingGate.handle + test), 45 tests pass","follow_ups":[],"confidence":"high","source":"hitl"},"escalated":false}

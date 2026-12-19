@@ -1,0 +1,10 @@
+{"schema":1,"head":"4b98212cac69dd2bd05304eae765e3b4018c9604",
+"app":{"started_by_step":true,"start_command":"./.build/release/manc","base_url":null,"pid":21796,"pgid":21796,"port":null,"compose_services":[],"stopped":true},
+"services":[],"guide_gates":[],"over_cap_reason":null,"uncovered_criteria":[],
+"results":[
+{"id":"reduce-menubar-cpu_TC_001","layer":"e2e_cli","result":"passed","observed":"swift build -c release exit 0; swift test exit 0, 45 tests in 3 suites passed","evidence":["evidence.local/tc1-build.log","evidence.local/tc1-test.log"],"screenshot":null},
+{"id":"reduce-menubar-cpu_TC_002","layer":"e2e_cli","result":"passed","observed":"total is public private(set); no MainActor.run; start default tolerance .milliseconds(200)","evidence":["evidence.local/tc2-grep.log"],"screenshot":null},
+{"id":"reduce-menubar-cpu_TC_003","layer":"e2e_cli","result":"passed","observed":"release binary alive after 10 s and 30 s more, empty app.log","evidence":["evidence.local/app.log"],"screenshot":null},
+{"id":"reduce-menubar-cpu_TC_004","layer":"e2e_cli","result":"passed","observed":"30 ps samples: mean 2.86 percent, max 7.1 percent (threshold 3 percent; marginal, ps %cpu is coarse)","evidence":["evidence.local/tc4-cpu.txt"],"screenshot":null},
+{"id":"reduce-menubar-cpu_TC_005","layer":"e2e_ui","result":"not_run","reason":"no executor for this surface: needs real display sleep","evidence":[],"screenshot":null}
+]}

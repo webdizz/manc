@@ -29,7 +29,9 @@ echo "built $APP"
 
 if [ "$INSTALL" -eq 1 ]; then
   pkill -x manc || true
+  pkill -x Manc || true
   mkdir -p "$HOME/Applications"
+  rm -rf "$HOME/Applications/Manc.app"
   rm -rf "$HOME/Applications/manc.app"
   cp -R "$APP" "$HOME/Applications/manc.app"
   open "$HOME/Applications/manc.app"

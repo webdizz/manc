@@ -45,8 +45,8 @@ final class FakeSource: TickSource, @unchecked Sendable {
 @MainActor @Test func startSamplesPeriodically() async throws {
     let src = FakeSource(repeating: [CPUTicks(user: 0, system: 0, idle: 0, nice: 0)])
     let m = CPUMonitor(source: src)
-    m.start(interval: .milliseconds(20))
-    m.start(interval: .milliseconds(20))  // second call is a no-op
+    m.start(interval: .milliseconds(20), tolerance: .zero)
+    m.start(interval: .milliseconds(20), tolerance: .zero)  // second call is a no-op
     try await Task.sleep(for: .milliseconds(150))
     m.stop()
     let calls = src.readCount
@@ -54,4 +54,13 @@ final class FakeSource: TickSource, @unchecked Sendable {
     try await Task.sleep(for: .milliseconds(60))
     // After stopping, give a small window for one potential extra read
     #expect(src.readCount <= calls + 1)             // stopped (allowing one race condition read)
+}
+
+@MainActor @Test func startWithDefaultsStillSamples() async throws {
+    let src = FakeSource(repeating: [CPUTicks(user: 0, system: 0, idle: 0, nice: 0)])
+    let m = CPUMonitor(source: src)
+    m.start()
+    try await Task.sleep(for: .milliseconds(1500))
+    m.stop()
+    #expect(src.readCount >= 2)
 }

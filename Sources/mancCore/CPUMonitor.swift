@@ -5,7 +5,7 @@ import Observation
 @Observable
 public final class CPUMonitor {
     public private(set) var loads: [Double] = []
-    public var total: Double = 0
+    public private(set) var total: Double = 0
     
     private let source: any TickSource
     private var loadCalculator = LoadCalculator()
@@ -22,18 +22,16 @@ public final class CPUMonitor {
         total = loads.isEmpty ? 0 : loads.reduce(0, +) / Double(loads.count)
     }
     
-    public func start(interval: Duration = .seconds(1)) {
+    public func start(interval: Duration = .seconds(1), tolerance: Duration = .milliseconds(200)) {
         // Only start if no task is running
         guard samplingTask == nil else { return }
         
         samplingTask = Task {
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: interval)
+                    try await Task.sleep(for: interval, tolerance: tolerance)
                     if !Task.isCancelled {
-                        await MainActor.run {
-                            self.sample()
-                        }
+                        self.sample()
                     }
                 } catch {
                     break

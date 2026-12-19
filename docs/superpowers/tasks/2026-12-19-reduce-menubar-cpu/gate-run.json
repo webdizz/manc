@@ -1,0 +1,5 @@
+{"schema":1,"branch":"feature/release-pkg-workflow","head":"4b98212cac69dd2bd05304eae765e3b4018c9604","runner":"custom","started_at":"2026-12-19T00:00:00Z","completed_at":"2026-12-19T00:00:10Z","status":"PASSED","drift_detected":false,"gates":[
+{"id":"build","source":"guide","status":"PASS","duration_ms":2000,"command":"swift build","exit_code":0},
+{"id":"unit","source":"guide","status":"PASS","duration_ms":4000,"command":"swift test","exit_code":0,"notes":"CI release.yml also runs swift test (covered)"},
+{"id":"ci-package","source":"ci","status":"N/A","command":"./scripts/make-pkg.sh","notes":"release.yml 'Build installer package' writes to build/ outside run_dir; run locally with VERSION set to verify. Publish step needs GitHub release infrastructure; only CI can settle."}
+],"failures":{}}

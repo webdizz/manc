@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "generated": "2026-12-19T00:00:00Z",
+  "dimensions": {
+    "component_scope":      { "score": 4, "label": "L" },
+    "requirements_clarity": { "score": 2, "label": "S" },
+    "technical_risk":       { "score": 3, "label": "M" },
+    "file_change_estimate": { "score": 4, "label": "L" },
+    "dependencies":         { "score": 1, "label": "XS" },
+    "affected_layers":      { "score": 3, "label": "M" }
+  },
+  "total": 17,
+  "size": "M",
+  "band_range": "15-20",
+  "files_changed": 8,
+  "routing": "brainstorming",
+  "key_reasoning": [
+    { "dimension": "component_scope", "reason": "Four components: StatusMenuController (UI wiring, workspace observers), CPUMonitor (start/stop with tolerance), and two new pure types, LoadChangeDetector and SamplingGate, in the mancCore library." },
+    { "dimension": "file_change_estimate", "reason": "8 files are in scope (3 source files modified or new, 3 test files, the controller and the script). The diffstat is approximate (~8 files, ~+250/-20). scripts/bundle.sh looks like part of the unrelated release/rename commits, so it is counted but may not belong to this task. That would put the count at 7, still L." }
+  ],
+  "red_flags_applied": [],
+  "split_recommendation": null
+}

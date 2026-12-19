@@ -1,0 +1,240 @@
+{
+  "schema": "sdlc-factory/code-review-final@1",
+  "passed": true,
+  "decision": "approve",
+  "gate_decision": {
+    "gate": "code-review.check",
+    "decision": "approve",
+    "source": "hitl",
+    "rationale": "Check round approved; CR-003 additionally fixed by user request (SamplingGate.handle + test), 45 tests pass"
+  },
+  "gates": [
+    {
+      "gate": "code-review.final",
+      "decision": "request-changes",
+      "source": "hitl",
+      "rationale": "User chose fix all; 4 findings to fix"
+    },
+    {
+      "gate": "code-review.check",
+      "decision": "approve",
+      "source": "hitl",
+      "rationale": "Check round approved; CR-003 additionally fixed by user request (SamplingGate.handle + test), 45 tests pass"
+    }
+  ],
+  "reviewed_head": "4b98212cac69dd2bd05304eae765e3b4018c9604",
+  "rounds": [
+    "final",
+    "check"
+  ],
+  "rationale": "CR-001 resolved: evaluate guards empty loads and a test covers it. Advisory CR-004 and CR-005 resolved (sample before start on resume; pkill -x Manc and old bundle removal); CR-003 unresolved, wiring still untested, non-blocking.",
+  "confidence": "medium",
+  "check_confidence": "high",
+  "risk_flags": [
+    "concurrency in observer closures",
+    "breaking-change"
+  ],
+  "open": 0,
+  "closed": {
+    "fixed": 1,
+    "moot": 0,
+    "decided": 0,
+    "wont_fix": 0
+  },
+  "findings": [
+    {
+      "id": "CR-001",
+      "kind": "code",
+      "severity": "major",
+      "triage": "patch",
+      "file": "Sources/mancCore/LoadChangeDetector.swift",
+      "line": 17,
+      "title": "evaluate traps when loads is empty",
+      "problem": "GridLayout.forCoreCount clamps to 1 core and coreRange(forCell: 0, coreCount: 0) returns 0..<1, so loads[range] on an empty array traps. Empty loads occur when the TickSource returns no CPUs (CPUMonitor.sample sets loads = [] then).",
+      "impact": "Menu bar app crashes in observeLoad on the first redraw if the tick source ever returns no cores. Reachability unconfirmed (depends on MachTickSource failure behaviour), so capped at major.",
+      "recommendation": "Guard empty input in evaluate: if loads.isEmpty, use an empty key (key = []) and skip the cell loop; add a test for empty loads.",
+      "status": "resolved",
+      "check_notes": "LoadChangeDetector.swift:21 loop range is empty when loads is empty; test at LoadChangeDetectorTests.swift:54 covers it.",
+      "fix": {
+        "change": "evaluate skips the cell loop on empty loads (empty key)",
+        "test": "LoadChangeDetectorTests.testEmptyLoadsDoNotTrap"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-002",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "type": "question",
+      "file": ".github/workflows/release.yml",
+      "title": "Unrequested release/rename changes in branch",
+      "problem": "The branch also carries a lowercase package/target rename, release workflow, make-pkg.sh, version bump 0.1.1 and About title, none covered by the spec.",
+      "impact": "Not part of the task's four commits; reachability of any defect there not assessed. Needs an owner decision on whether they ship together.",
+      "recommendation": "Confirm these earlier commits are intended to ship with this change, or split them out.",
+      "status": "wont-fix",
+      "disposition": {
+        "rationale": "recommended action accepted",
+        "source": "hitl",
+        "action": "accept"
+      }
+    },
+    {
+      "id": "CR-003",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/manc/StatusMenuController.swift",
+      "line": 55,
+      "title": "Pause/resume wiring has no test",
+      "problem": "observeWorkspace and the detector gating in observeLoad live in the executable target; only SamplingGate and LoadChangeDetector are unit tested.",
+      "impact": "A swapped start/stop branch or dropped notification would pass all tests. Spec declares AppKit wiring untested by design, so low weight.",
+      "recommendation": "Optionally extract the transition-to-action decision into mancCore and test it.",
+      "status": "unresolved",
+      "check_notes": "observeWorkspace/observeLoad wiring still in executable target with no test.",
+      "fix": {
+        "change": "extracted SamplingGate.action (resume/pause) used by observeWorkspace",
+        "test": "SamplingGateTests.actionFollowsActiveState"
+      },
+      "disposition": {
+        "rationale": "user chose to fix; handle(event) mapping moved into tested SamplingGate",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-004",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "Sources/manc/StatusMenuController.swift",
+      "line": 67,
+      "title": "Stale reading for up to a second after wake",
+      "problem": "On resume only monitor.start() is called; the first sample comes after one interval, and it averages over the whole sleep period.",
+      "impact": "Icon/percent show the pre-sleep value for ~1s after wake, then one averaged reading. Cosmetic and self-corrects on the next tick.",
+      "recommendation": "Call monitor.sample() before monitor.start() on resume if a fresh reading is wanted.",
+      "status": "resolved",
+      "check_notes": "StatusMenuController.swift resume calls monitor.sample() before monitor.start().",
+      "fix": {
+        "change": "monitor.sample() before start() on resume",
+        "test": "n/a"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    },
+    {
+      "id": "CR-005",
+      "kind": "code",
+      "severity": "minor",
+      "triage": "advisory",
+      "file": "scripts/bundle.sh",
+      "line": 31,
+      "title": "Old Manc process not killed after rename",
+      "problem": "pkill now targets only the lowercase manc; a running instance named Manc from a previous install survives and ~/Applications/Manc.app is left in place.",
+      "impact": "Only when upgrading over a pre-rename install: a duplicate menu bar item until the old one is quit.",
+      "recommendation": "Also run `pkill -x Manc || true` and remove the old bundle on install.",
+      "status": "resolved",
+      "check_notes": "bundle.sh:32 pkill -x Manc and :34 removes old Manc.app.",
+      "fix": {
+        "change": "bundle.sh also kills Manc and removes ~/Applications/Manc.app",
+        "test": "n/a"
+      },
+      "disposition": {
+        "rationale": "fix all chosen",
+        "source": "hitl",
+        "action": "fix-now"
+      }
+    }
+  ],
+  "deferred": [],
+  "coverage_graded_at": "final",
+  "business_review": [
+    {
+      "kind": "spec",
+      "item": "R1 Change detection: quantized per-cell key, percent as Int((total*100).rounded())",
+      "status": "pass",
+      "notes": "LoadChangeDetector.evaluate; tests cover first call, sub-level, level crossing"
+    },
+    {
+      "kind": "spec",
+      "item": "R1 Controller assigns image/title only on respective change",
+      "status": "pass",
+      "notes": "StatusMenuController.observeLoad guards each assignment"
+    },
+    {
+      "kind": "spec",
+      "item": "R2 Fixed status item length from imageSize",
+      "status": "pass",
+      "notes": "statusItemWidth(coreCount:) used once at init; test over 9 core counts"
+    },
+    {
+      "kind": "spec",
+      "item": "R3 SamplingGate and workspace observers pause/resume sampling",
+      "status": "pass",
+      "notes": "observeWorkspace maps 4 notifications; tokens removed in deinit"
+    },
+    {
+      "kind": "spec",
+      "item": "R4 CPUMonitor cleanups: private(set) total, no MainActor.run, 200ms tolerance",
+      "status": "pass",
+      "notes": "CPUMonitor is @MainActor; defaults .milliseconds(200)"
+    },
+    {
+      "kind": "spec",
+      "item": "Non-goal: do not change rendering style, alpha curve or grid layout",
+      "status": "pass",
+      "notes": "GridLayout/MatrixRenderer pure renames"
+    },
+    {
+      "kind": "spec",
+      "item": "Scope: diff limited to the spec",
+      "status": "na",
+      "notes": "process step: unrequested rename, release workflow, make-pkg.sh, version bump"
+    },
+    {
+      "kind": "spec",
+      "item": "AC1-AC8 detector, width, gate, controller wiring, CPUMonitor",
+      "status": "pass",
+      "notes": "covered by unit tests; AppKit wiring untested by design"
+    },
+    {
+      "kind": "spec",
+      "item": "AC9 swift build and swift test pass; deterministic start/stop test",
+      "status": "pending-stage-7",
+      "notes": "execution evidence owned by Stage 7"
+    }
+  ],
+  "standards_review": [
+    {
+      "kind": "commit-format",
+      "status": "na",
+      "notes": "standards audit not expected for this profile"
+    },
+    {
+      "kind": "code-quality",
+      "status": "na",
+      "notes": "standards audit not expected for this profile"
+    },
+    {
+      "kind": "security",
+      "status": "na",
+      "notes": "standards audit not expected for this profile"
+    }
+  ],
+  "final_round": {
+    "decision": "request-changes",
+    "rationale": "One blocking finding: LoadChangeDetector.evaluate traps on empty loads (reachability unconfirmed, capped major). 4 advisory findings (incl. 1 intent question on out-of-scope release/rename changes); 0 deferred; 6 dismissed as noise.",
+    "confidence": "medium",
+    "risk_flags": [
+      "concurrency in observer closures",
+      "breaking-change"
+    ]
+  }
+}

@@ -7,7 +7,27 @@ public struct SamplingGate: Sendable {
 
     public init() {}
 
+    public enum Action: Sendable, Equatable { case resume, pause }
+
+    public enum Event: Sendable, Equatable {
+        case screensDidSleep, screensDidWake, sessionDidResign, sessionDidBecomeActive
+    }
+
+    /// Applies a workspace event; returns true only when `isActive` changed.
+    @discardableResult
+    public mutating func handle(_ event: Event) -> Bool {
+        switch event {
+        case .screensDidSleep: screensDidSleep()
+        case .screensDidWake: screensDidWake()
+        case .sessionDidResign: sessionDidResign()
+        case .sessionDidBecomeActive: sessionDidBecomeActive()
+        }
+    }
+
     public var isActive: Bool { !screensAsleep && !sessionResigned }
+
+    /// What the sampler should do given the current state.
+    public var action: Action { isActive ? .resume : .pause }
 
     @discardableResult
     public mutating func screensDidSleep() -> Bool { update { $0.screensAsleep = true } }

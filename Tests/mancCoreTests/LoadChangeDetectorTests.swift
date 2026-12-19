@@ -48,4 +48,13 @@ final class LoadChangeDetectorTests: XCTestCase {
                            MatrixGeometry.imageSize(for: GridLayout.forCoreCount(n)).width)
         }
     }
+
+    func testEmptyLoadsDoNotTrap() {
+        var d = LoadChangeDetector()
+        let first = d.evaluate(loads: [], total: 0)
+        XCTAssertTrue(first.iconChanged)
+        let second = d.evaluate(loads: [], total: 0)
+        XCTAssertFalse(second.iconChanged)
+        XCTAssertFalse(second.percentChanged)
+    }
 }

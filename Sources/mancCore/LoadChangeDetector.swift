@@ -17,7 +17,8 @@ public struct LoadChangeDetector: Sendable {
         let layout = GridLayout.forCoreCount(loads.count)
         var key: [Int] = []
         key.reserveCapacity(layout.capacity)
-        for cell in 0..<layout.capacity {
+        // With no cores there is nothing to average; an empty key avoids indexing an empty array.
+        for cell in 0..<(loads.isEmpty ? 0 : layout.capacity) {
             let range = layout.coreRange(forCell: cell, coreCount: loads.count)
             guard !range.isEmpty else { continue }
             let mean = loads[range].reduce(0, +) / Double(range.count)

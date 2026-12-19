@@ -54,17 +54,24 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// Pauses sampling while screens sleep or the session is inactive.
     private func observeWorkspace() {
         let center = NSWorkspace.shared.notificationCenter
-        let events: [(Notification.Name, @MainActor (StatusMenuController) -> Bool)] = [
-            (NSWorkspace.screensDidSleepNotification, { $0.gate.screensDidSleep() }),
-            (NSWorkspace.screensDidWakeNotification, { $0.gate.screensDidWake() }),
-            (NSWorkspace.sessionDidResignActiveNotification, { $0.gate.sessionDidResign() }),
-            (NSWorkspace.sessionDidBecomeActiveNotification, { $0.gate.sessionDidBecomeActive() }),
+        let events: [(Notification.Name, SamplingGate.Event)] = [
+            (NSWorkspace.screensDidSleepNotification, .screensDidSleep),
+            (NSWorkspace.screensDidWakeNotification, .screensDidWake),
+            (NSWorkspace.sessionDidResignActiveNotification, .sessionDidResign),
+            (NSWorkspace.sessionDidBecomeActiveNotification, .sessionDidBecomeActive),
         ]
-        for (name, transition) in events {
+        for (name, event) in events {
             let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
-                    guard let self, transition(self) else { return }
-                    if self.gate.isActive { self.monitor.start() } else { self.monitor.stop() }
+                    guard let self, self.gate.handle(event) else { return }
+                    switch self.gate.action {
+                    case .resume:
+                        // Refresh immediately so the icon is not stale for a full interval after wake.
+                        self.monitor.sample()
+                        self.monitor.start()
+                    case .pause:
+                        self.monitor.stop()
+                    }
                 }
             }
             workspaceTokens.append(token)

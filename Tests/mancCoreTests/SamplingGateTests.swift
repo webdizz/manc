@@ -35,4 +35,30 @@ import Testing
         #expect(gate.sessionDidBecomeActive() == false)
         #expect(gate.isActive)
     }
+
+    @Test func actionFollowsActiveState() {
+        var gate = SamplingGate()
+        #expect(gate.action == .resume)
+        gate.screensDidSleep()
+        #expect(gate.action == .pause)
+        gate.screensDidWake()
+        #expect(gate.action == .resume)
+    }
+}
+
+@Suite struct SamplingGateEventTests {
+    @Test func handleMapsEventsAndReportsTransitionsOnly() {
+        var gate = SamplingGate()
+        let r978 = gate.handle(.screensDidSleep)
+        #expect(r978)
+        #expect(gate.action == .pause)
+        let r58 = gate.handle(.sessionDidResign)
+        #expect(!r58)
+        let r854 = gate.handle(.screensDidWake)
+        #expect(!r854)
+        #expect(gate.action == .pause)
+        let r641 = gate.handle(.sessionDidBecomeActive)
+        #expect(r641)
+        #expect(gate.action == .resume)
+    }
 }

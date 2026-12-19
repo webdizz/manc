@@ -13,6 +13,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private var detector = LoadChangeDetector()
     private var gate = SamplingGate()
+    private var interval = UpdateInterval.stored()
+    private let intervalItem = NSMenuItem(title: "Update Interval", action: nil, keyEquivalent: "")
     private nonisolated(unsafe) var workspaceTokens: [any NSObjectProtocol] = []
 
     private let cpuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -33,9 +35,19 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         aboutItem.target = self
         let quitItem = NSMenuItem(title: "Quit manc", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
+        let intervalMenu = NSMenu()
+        for choice in UpdateInterval.allCases {
+            let item = NSMenuItem(title: choice.title, action: #selector(selectInterval(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = choice.rawValue
+            item.state = choice == interval ? .on : .off
+            intervalMenu.addItem(item)
+        }
+        intervalItem.submenu = intervalMenu
+
         let menu = NSMenu()
         menu.delegate = self
-        for item in [cpuItem, loginItem, errorItem, approvalItem, .separator(), aboutItem, .separator(), quitItem] {
+        for item in [cpuItem, intervalItem, loginItem, errorItem, approvalItem, .separator(), aboutItem, .separator(), quitItem] {
             menu.addItem(item)
         }
         statusItem.menu = menu
@@ -43,6 +55,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         refreshLoginItems()
         observeLoad()
         observeWorkspace()
+        monitor.start(interval: interval.duration)
     }
 
     deinit {
@@ -68,7 +81,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                     case .resume:
                         // Refresh immediately so the icon is not stale for a full interval after wake.
                         self.monitor.sample()
-                        self.monitor.start()
+                        self.monitor.start(interval: self.interval.duration)
                     case .pause:
                         self.monitor.stop()
                     }
@@ -111,6 +124,17 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         errorItem.title = login.lastError.map { "Login item: \($0)" } ?? ""
         errorItem.isHidden = login.lastError == nil
         approvalItem.isHidden = !login.needsApproval
+    }
+
+    @objc private func selectInterval(_ sender: NSMenuItem) {
+        guard let choice = UpdateInterval(rawValue: sender.tag), choice != interval else { return }
+        interval = choice
+        choice.store()
+        for item in intervalItem.submenu?.items ?? [] { item.state = item.tag == choice.rawValue ? .on : .off }
+        // While paused (screen asleep) the gate resumes with the new interval later.
+        guard gate.action == .resume else { return }
+        monitor.stop()
+        monitor.start(interval: choice.duration)
     }
 
     @objc private func toggleLogin() {

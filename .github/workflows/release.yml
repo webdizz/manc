@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Test
         run: swift test
@@ -53,3 +53,21 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "manc $TAG" \
             --generate-notes
+
+      - name: Update Homebrew cask
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          SHA="$(cut -d' ' -f1 "build/manc-${VERSION}.pkg.sha256")"
+          sed -i '' \
+            -e "s/^  version \".*\"/  version \"${VERSION}\"/" \
+            -e "s/^  sha256 \".*\"/  sha256 \"${SHA}\"/" \
+            Casks/manc.rb
+          if git diff --quiet Casks/manc.rb; then
+            echo "Cask already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "cask: manc ${VERSION}" Casks/manc.rb
+          git push origin HEAD:main

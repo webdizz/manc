@@ -31,9 +31,8 @@ jobs:
         run: |
           plist=Resources/Info.plist
           VERSION="$(plutil -extract CFBundleShortVersionString raw "$plist")"
-          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Build installer package
         env:

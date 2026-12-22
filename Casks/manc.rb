@@ -1,6 +1,6 @@
 cask "manc" do
   version "0.1.3"
-  sha256 "fb51530f7f721fd5818a2484490ef3492811e00ed0f052e7d5919c8f6140bd71"
+  sha256 "1e828d1e499a43c7bbb8c12d899c63f392dd5576374d135d2d60c4d2aa9536b5"
 
   # Release tag is v<version>; bump version and sha256 on every release.
   url "https://github.com/webdizz/manc/releases/download/v#{version}/manc-#{version}.pkg"
